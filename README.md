@@ -29,4 +29,4 @@ Current sources:
 
 ## Links
 - [My GitHub](https://github.com/gitsvitya)
-- [Live Website](https://svitya.com)
+- [My Website](https://svitya.com)
