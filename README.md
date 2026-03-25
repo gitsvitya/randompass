@@ -10,6 +10,7 @@ Rules:
 - if that API is unavailable, it falls back to a public online English word list;
 - it takes 3 random English words from the available source;
 - each word is randomly converted to either lowercase or UPPERCASE;
+- at least one word is always forced to UPPERCASE;
 - words are joined with `-`, and `*` is appended at the end.
 
 ## Setup

@@ -85,7 +85,19 @@ def randomize_case(word: str) -> str:
 
 
 def build_password(words: list[str]) -> str:
-    return "-".join(randomize_case(word) for word in words) + "*"
+    if not words:
+        raise RuntimeError("Cannot build a password without words.")
+
+    uppercase_index = random.randrange(len(words))
+    randomized_words = []
+
+    for index, word in enumerate(words):
+        if index == uppercase_index:
+            randomized_words.append(word.upper())
+        else:
+            randomized_words.append(randomize_case(word))
+
+    return "-".join(randomized_words) + "*"
 
 
 def fetch_random_words(count: int) -> list[str]:
