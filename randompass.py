@@ -13,6 +13,30 @@ WORD_COUNT = 3
 MIN_WORD_LENGTH = 3
 MAX_WORD_LENGTH = 10
 MAX_API_ATTEMPTS = 3
+DIGITS = "1234567890"
+OFFLINE_WORDS = [
+    "anchor",
+    "basket",
+    "candle",
+    "dragon",
+    "forest",
+    "garden",
+    "harbor",
+    "island",
+    "jacket",
+    "kitten",
+    "ladder",
+    "market",
+    "notebook",
+    "orange",
+    "pencil",
+    "rocket",
+    "silver",
+    "ticket",
+    "velvet",
+    "window",
+]
+RNG = random.SystemRandom()
 
 
 def fetch_json(url: str) -> object:
@@ -77,18 +101,30 @@ def fetch_words_from_word_list(count: int) -> list[str]:
     if len(candidates) < count:
         raise RuntimeError("Not enough valid words were loaded from the online word list.")
 
-    return random.sample(candidates, count)
+    return RNG.sample(candidates, count)
+
+
+def fetch_words_from_offline_list(count: int) -> list[str]:
+    candidates = [
+        word
+        for word in OFFLINE_WORDS
+        if word.isalpha() and MIN_WORD_LENGTH <= len(word) <= MAX_WORD_LENGTH
+    ]
+    if len(candidates) < count:
+        raise RuntimeError("Not enough valid words are available in the offline word list.")
+
+    return RNG.sample(candidates, count)
 
 
 def randomize_case(word: str) -> str:
-    return word.upper() if random.choice((True, False)) else word.lower()
+    return word.upper() if RNG.choice((True, False)) else word.lower()
 
 
 def build_password(words: list[str]) -> str:
     if not words:
         raise RuntimeError("Cannot build a password without words.")
 
-    uppercase_index = random.randrange(len(words))
+    uppercase_index = RNG.randrange(len(words))
     randomized_words = []
 
     for index, word in enumerate(words):
@@ -97,14 +133,19 @@ def build_password(words: list[str]) -> str:
         else:
             randomized_words.append(randomize_case(word))
 
-    return "-".join(randomized_words) + "*"
+    return "-".join(randomized_words) + RNG.choice(DIGITS) + "*"
 
 
 def fetch_random_words(count: int) -> list[str]:
     try:
         return fetch_words_from_random_word_api(count)
-    except (urllib.error.URLError, json.JSONDecodeError, RuntimeError):
+    except (OSError, TimeoutError, urllib.error.URLError, json.JSONDecodeError, RuntimeError):
+        pass
+
+    try:
         return fetch_words_from_word_list(count)
+    except (OSError, TimeoutError, urllib.error.URLError, UnicodeDecodeError, RuntimeError):
+        return fetch_words_from_offline_list(count)
 
 
 def main() -> None:
